@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="15" time="4.396" timestamp="2026-01-23T21:29:27.324663+00:00" hostname="agent-env-0aa0be59-19f1-4cc8-9006-ca1044b560b5"><testcase classname="tests.test_production_module.TestAuthAndSetup" name="test_health_check" time="0.097"><failure message="requests.exceptions.JSONDecodeError: Expecting value: line 1 column 1 (char 0)">/root/.venv/lib/python3.11/site-packages/requests/models.py:976: in json
+    return complexjson.loads(self.text, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/json/__init__.py:346: in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/json/decoder.py:337: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/json/decoder.py:355: in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+E   json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+tests/test_production_module.py:31: in test_health_check
+    data = response.json()
+           ^^^^^^^^^^^^^^^
+/root/.venv/lib/python3.11/site-packages/requests/models.py:980: in json
+    raise RequestsJSONDecodeError(e.msg, e.doc, e.pos)
+E   requests.exceptions.JSONDecodeError: Expecting value: line 1 column 1 (char 0)</failure></testcase><testcase classname="tests.test_production_module.TestAuthAndSetup" name="test_master_login" time="0.280" /><testcase classname="tests.test_production_module.TestAuthAndSetup" name="test_torrent_login" time="0.046"><failure message="assert 520 == 200&#10; +  where 520 = &lt;Response [520]&gt;.status_code">tests/test_production_module.py:47: in test_torrent_login
+    assert response.status_code == 200
+E   assert 520 == 200
+E    +  where 520 = &lt;Response [520]&gt;.status_code</failure></testcase><testcase classname="tests.test_production_module.TestDashboardAPI" name="test_dashboard_summary" time="0.333" /><testcase classname="tests.test_production_module.TestDashboardAPI" name="test_dashboard_operators" time="0.313" /><testcase classname="tests.test_production_module.TestDashboardAPI" name="test_dashboard_by_category" time="0.356" /><testcase classname="tests.test_production_module.TestProductsAPI" name="test_get_products" time="0.317" /><testcase classname="tests.test_production_module.TestProductsAPI" name="test_get_product_categories" time="0.308" /><testcase classname="tests.test_production_module.TestBatchesAPI" name="test_get_batches" time="0.323" /><testcase classname="tests.test_production_module.TestBatchesAPI" name="test_get_active_batches" time="0.310" /><testcase classname="tests.test_production_module.TestUnitsAPI" name="test_get_all_units" time="0.330" /><testcase classname="tests.test_production_module.TestUnitsAPI" name="test_get_pending_units" time="0.325" /><testcase classname="tests.test_production_module.TestTestSpecsAPI" name="test_get_test_specs" time="0.320" /><testcase classname="tests.test_production_module.TestCertificatesAPI" name="test_get_certificates" time="0.315" /><testcase classname="tests.test_production_module.TestDebugEndpoint" name="test_debug_headers" time="0.309" /></testsuite></testsuites>

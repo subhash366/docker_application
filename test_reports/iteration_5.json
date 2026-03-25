@@ -1,0 +1,79 @@
+{
+  "summary": "Full Deployment Import Bug Fix - VERIFIED. All backend and frontend tests PASSED. The bug where full deployment import was calling wrong endpoint has been fixed.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {
+        "endpoint": "/api/monitoring/data/import/full-deployment",
+        "issue": "hashlib import was inside wrong scope - FIXED",
+        "status": "RESOLVED"
+      }
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_full_deployment_import.py",
+    "/app/test_reports/pytest/full_deployment_results.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [],
+  "updated_files": [
+    "/app/backend/routes_monitoring.py"
+  ],
+  "success_rate": {
+    "backend": "100% (10/10 tests passed)",
+    "frontend": "100% (All UI tests passed)"
+  },
+  "test_credentials": {
+    "master_admin": {
+      "username": "DMSInsight",
+      "password": "Insight@CBM",
+      "role": "master"
+    }
+  },
+  "seed_data_creation": "Multiple test companies created during testing with names like TestCompany-*, ImportTest-*, UserTestCompany-*",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Full Deployment Import feature is working correctly. When a JSON file with company/users is uploaded, the frontend correctly detects it and calls /api/monitoring/data/import/full-deployment. Standard imports (without company data) correctly call /api/monitoring/data/import.",
+  "verified_features": {
+    "full_deployment_endpoint_exists": {
+      "status": "PASS",
+      "details": "/api/monitoring/data/import/full-deployment endpoint exists and accepts POST requests"
+    },
+    "frontend_calls_correct_endpoint": {
+      "status": "PASS",
+      "details": "When file contains company/user data, frontend calls /api/monitoring/data/import/full-deployment"
+    },
+    "full_deployment_alert_shown": {
+      "status": "PASS",
+      "details": "UI shows 'Full Deployment Import Detected' alert when file has company/users"
+    },
+    "company_creation_works": {
+      "status": "PASS",
+      "details": "Master admin can create companies during full deployment import"
+    },
+    "users_import_works": {
+      "status": "PASS",
+      "details": "Users can be imported with company (after hashlib fix)"
+    },
+    "standard_import_unaffected": {
+      "status": "PASS",
+      "details": "Standard imports (without company data) still use /api/monitoring/data/import"
+    },
+    "import_results_displayed": {
+      "status": "PASS",
+      "details": "Full Deployment Results section shows company creation status and user import stats"
+    }
+  },
+  "bug_fix_summary": {
+    "original_bug": "Frontend was calling /api/monitoring/data/import instead of /api/monitoring/data/import/full-deployment for full deployment imports",
+    "root_cause": "handleImport function in DataManagementPage.jsx was not checking isFullDeployment flag",
+    "fix_applied": "1. Added importFullDeployment function to api.js, 2. Updated handleImport to check isFullDeployment and call correct endpoint, 3. Added UI to show Full Deployment info",
+    "additional_fix": "Fixed hashlib import scope issue in routes_monitoring.py (line ~2067)",
+    "verification": "Network requests confirmed correct endpoint is called for both full deployment and standard imports"
+  }
+}

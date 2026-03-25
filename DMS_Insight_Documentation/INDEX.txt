@@ -1,0 +1,44 @@
+DMS INSIGHT DOCUMENTATION PACKAGE
+==================================
+
+This folder contains comprehensive user documentation for DMS Insight.
+
+FILES INCLUDED:
+---------------
+
+1. DMS_Insight_User_Manual.md (19 KB)
+   - Comprehensive 40+ page guide
+   - Complete feature documentation
+   - Screenshot references
+   - Scenario-based tutorials
+   - Troubleshooting guide
+
+2. DMS_Insight_Quick_Start_Guide.md (4.7 KB)
+   - Quick 5-page reference
+   - 10-minute learning path
+   - Essential features only
+   - Quick troubleshooting
+
+3. DOCUMENTATION_README.md (7.8 KB)
+   - Guide for using these documents
+   - Training session templates
+   - PDF export instructions
+   - Version control guidelines
+
+HOW TO USE:
+-----------
+1. Start with Quick_Start_Guide for rapid onboarding
+2. Refer to User_Manual for detailed features
+3. Read DOCUMENTATION_README for sharing/training tips
+
+FORMATS:
+--------
+- All files are in Markdown (.md) format
+- View in any text editor or Markdown viewer
+- Convert to PDF using: pandoc filename.md -o output.pdf
+- Or use online converters: markdown-pdf.com
+
+CREATED: December 2025
+VERSION: 1.0
+
+For more information, contact your system administrator.

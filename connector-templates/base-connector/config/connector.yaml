@@ -1,0 +1,342 @@
+# ===========================================
+# DMS INSIGHT CONNECTOR CONFIGURATION
+# ===========================================
+# This is the main configuration file for your connector.
+# Copy and modify for your specific use case.
+
+connector:
+  # Unique identifier for this connector instance
+  id: "${CONNECTOR_ID}"
+  name: "${CONNECTOR_NAME}"
+  version: "1.0.0"
+  
+  # Type of system being connected
+  # Options: file_system, api, database, web_portal, hybrid
+  system_type: "file_system"
+  
+  # Company this connector belongs to
+  company_code: "${COMPANY_CODE}"
+  
+  # Description
+  description: "Connector for importing data from external system"
+  author: "DMS Insight Team"
+
+# ===========================================
+# DMS INSIGHT API CONNECTION
+# ===========================================
+dms_insight:
+  api_url: "${DMS_API_URL}"
+  api_key: "${DMS_API_KEY}"
+  
+  # API settings
+  timeout_seconds: 30
+  retry_attempts: 3
+  retry_delay_seconds: 10
+  
+  # Batch settings
+  batch_size: 100  # Records per API call
+  
+  # Endpoints (relative to api_url)
+  endpoints:
+    readings: "/api/v1/ingest/readings"
+    documents: "/api/v1/ingest/documents"
+    equipment: "/api/v1/ingest/equipment"
+    register: "/api/v1/connectors/register"
+    status: "/api/v1/connectors/{connector_id}/status"
+    heartbeat: "/api/v1/connectors/{connector_id}/heartbeat"
+
+# ===========================================
+# DATA SOURCE CONFIGURATION
+# ===========================================
+source:
+  # Source type: local, ftp, sftp, s3, api, database
+  type: "local"
+  
+  # Local file system settings
+  local:
+    input_path: "${INPUT_PATH}"
+    watch_mode: false  # If true, watches for new files continuously
+    
+  # FTP/SFTP settings (if type is ftp or sftp)
+  ftp:
+    host: "${FTP_HOST}"
+    port: "${FTP_PORT}"
+    username: "${FTP_USER}"
+    password: "${FTP_PASS}"
+    base_path: "${FTP_BASE_PATH}"
+    passive_mode: true
+    
+  # API settings (if type is api)
+  api:
+    base_url: "${API_BASE_URL}"
+    auth_type: "api_key"  # Options: api_key, oauth2, basic
+    api_key: "${API_KEY}"
+    headers:
+      Content-Type: "application/json"
+      
+  # Database settings (if type is database)
+  database:
+    type: "postgresql"  # Options: postgresql, mysql, mongodb, mssql
+    host: "${DB_HOST}"
+    port: "${DB_PORT}"
+    database: "${DB_NAME}"
+    username: "${DB_USER}"
+    password: "${DB_PASS}"
+
+# ===========================================
+# FILE HANDLERS
+# ===========================================
+# Define how different file types should be processed
+
+file_handlers:
+  # CSV File Handler
+  - name: "csv_readings"
+    enabled: true
+    pattern: "*.csv"
+    type: "readings"
+    parser: "csv"
+    options:
+      delimiter: ","
+      encoding: "utf-8"
+      skip_rows: 0
+      has_header: true
+    # How to identify the equipment from the file
+    equipment_mapping:
+      method: "from_column"  # Options: from_column, from_filename, static
+      column: "Equipment_ID"
+      # filename_pattern: "readings_(?P<equipment_id>\w+)_\d+\.csv"  # for from_filename
+      # static_value: "EQ-001"  # for static
+      
+  # JSON File Handler
+  - name: "json_data"
+    enabled: true
+    pattern: "*.json"
+    type: "readings"
+    parser: "json"
+    options:
+      root_path: "data.readings"  # JSONPath to readings array
+    equipment_mapping:
+      method: "from_field"
+      field: "equipment_code"
+      
+  # XML File Handler
+  - name: "xml_equipment"
+    enabled: true
+    pattern: "*.xml"
+    type: "equipment"
+    parser: "xml"
+    options:
+      root_element: "EquipmentList"
+      record_element: "Equipment"
+      
+  # PDF File Handler
+  - name: "pdf_reports"
+    enabled: true
+    pattern: "*.pdf"
+    type: "document"
+    parser: "pdf"
+    options:
+      extract_text: true  # Use AI/OCR to extract text
+      extract_tables: true  # Try to extract tabular data
+      store_original: true  # Store original PDF in DMS
+    equipment_mapping:
+      method: "from_filename"
+      filename_pattern: "(?P<equipment_id>EQ-\w+)_.*\.pdf"
+
+# ===========================================
+# FIELD MAPPINGS
+# ===========================================
+# Map source fields to DMS Insight fields
+
+field_mappings:
+  # CSV/JSON readings mapping
+  readings:
+    timestamp:
+      source: "Timestamp"
+      transform: "parse_datetime"
+      format: "%Y-%m-%d %H:%M:%S"
+      timezone: "UTC"
+    equipment_code:
+      source: "Equipment_ID"
+      transform: "string"
+      prefix: ""  # Optional prefix to add
+    
+    # Parameter mappings - source field → DMS parameter name
+    parameters:
+      - source: "PD_Value"
+        target: "partial_discharge"
+        transform: "float"
+        unit: "pC"
+      - source: "Temperature"
+        target: "temperature"
+        transform: "float"
+        unit: "°C"
+      - source: "Humidity"
+        target: "humidity"
+        transform: "float"
+        unit: "%"
+      - source: "Vibration"
+        target: "vibration"
+        transform: "float"
+        unit: "mm/s"
+        
+  # Equipment metadata mapping
+  equipment:
+    equipment_code:
+      source: "EquipmentID"
+      transform: "string"
+    equipment_name:
+      source: "Name"
+      transform: "string"
+    equipment_type:
+      source: "Type"
+      transform: "string"
+    location:
+      source: "Location"
+      transform: "string"
+
+# ===========================================
+# SCHEDULING
+# ===========================================
+schedule:
+  enabled: true
+  
+  # Cron expression for scheduled runs
+  # Examples:
+  #   "*/15 * * * *"  = Every 15 minutes
+  #   "0 * * * *"     = Every hour
+  #   "0 */4 * * *"   = Every 4 hours
+  #   "0 0 * * *"     = Daily at midnight
+  cron: "0 */4 * * *"
+  
+  # Timezone for scheduling
+  timezone: "UTC"
+  
+  # Run immediately on startup?
+  run_on_startup: true
+
+# ===========================================
+# SYNC STRATEGY
+# ===========================================
+sync:
+  # Strategy: full, incremental
+  strategy: "incremental"
+  
+  # For incremental sync
+  watermark:
+    enabled: true
+    field: "Timestamp"
+    storage: "local"  # Options: local, dms_insight
+    file: "./data/watermark.json"
+
+# ===========================================
+# POST-PROCESSING
+# ===========================================
+post_processing:
+  # What to do with successfully processed files
+  on_success:
+    action: "move"  # Options: move, delete, none
+    destination: "${ARCHIVE_PATH}/{year}/{month}/{day}/"
+    
+  # What to do with failed files
+  on_failure:
+    action: "move"
+    destination: "${FAILED_PATH}/"
+    
+  # Keep processing history
+  history:
+    enabled: true
+    retention_days: 90
+
+# ===========================================
+# ERROR HANDLING
+# ===========================================
+error_handling:
+  # Retry configuration
+  retry:
+    enabled: true
+    max_attempts: 3
+    delay_seconds: 60
+    exponential_backoff: true
+    
+  # Notifications
+  notifications:
+    enabled: true
+    on_failure: true
+    on_partial_success: true
+    channels:
+      - type: "email"
+        recipients: ["admin@company.com"]
+      - type: "webhook"
+        url: "https://hooks.slack.com/..."
+        
+  # Continue processing other files on error?
+  continue_on_error: true
+
+# ===========================================
+# LOGGING
+# ===========================================
+logging:
+  level: "${LOG_LEVEL}"
+  format: "json"  # Options: json, text
+  
+  # Console output
+  console:
+    enabled: true
+    level: "INFO"
+    
+  # File output
+  file:
+    enabled: true
+    path: "${LOG_FILE}"
+    max_size_mb: 100
+    backup_count: 5
+    
+  # Include these fields in all log entries
+  context:
+    connector_id: "${CONNECTOR_ID}"
+    company_code: "${COMPANY_CODE}"
+
+# ===========================================
+# HEALTH CHECK & MONITORING
+# ===========================================
+health:
+  enabled: true
+  port: ${HEALTH_PORT}
+  
+  endpoints:
+    health: "/health"
+    ready: "/ready"
+    metrics: "/metrics"
+    
+  # Heartbeat to DMS Insight
+  heartbeat:
+    enabled: true
+    interval_seconds: 60
+
+# ===========================================
+# AI/OCR CONFIGURATION (for PDF processing)
+# ===========================================
+ai:
+  enabled: true
+  provider: "openai"  # Options: openai, emergent
+  
+  openai:
+    api_key: "${OPENAI_API_KEY}"
+    model: "gpt-4o"
+    
+  emergent:
+    api_key: "${EMERGENT_LLM_KEY}"
+    
+  # PDF extraction prompts
+  extraction:
+    # What data to extract from PDFs
+    fields:
+      - name: "equipment_id"
+        prompt: "Extract the equipment ID or asset number"
+      - name: "test_date"
+        prompt: "Extract the test or report date"
+      - name: "pd_value"
+        prompt: "Extract the partial discharge value in pC"
+      - name: "conclusion"
+        prompt: "Extract the conclusion or recommendation"

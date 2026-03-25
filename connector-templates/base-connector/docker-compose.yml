@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  connector:
+    build: .
+    container_name: dms-connector
+    environment:
+      - DMS_API_URL=${DMS_API_URL}
+      - DMS_API_KEY=${DMS_API_KEY}
+      - CONNECTOR_ID=${CONNECTOR_ID:-connector-001}
+      - CONNECTOR_NAME=${CONNECTOR_NAME:-My Connector}
+      - COMPANY_CODE=${COMPANY_CODE:-COMP-001}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - INPUT_PATH=/app/input
+      - OUTPUT_PATH=/app/output
+      - ARCHIVE_PATH=/app/archive
+      - FAILED_PATH=/app/failed
+    volumes:
+      # Mount input directory for files to process
+      - ./input:/app/input
+      # Mount output directory for processed files
+      - ./output:/app/output
+      # Mount archive directory
+      - ./archive:/app/archive
+      # Mount logs directory
+      - ./logs:/app/logs
+      # Mount config (optional - can also use env vars)
+      - ./config:/app/config:ro
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+# Optional: Add Redis for message queue
+#  redis:
+#    image: redis:7-alpine
+#    container_name: connector-redis
+#    ports:
+#      - "6379:6379"
+#    volumes:
+#      - redis-data:/data
+
+#volumes:
+#  redis-data:

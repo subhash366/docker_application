@@ -1,0 +1,152 @@
+{
+  "summary": "Frontend-only testing of SOP Step Management in Test Templates Page - ALL TESTS PASSED. Successfully verified Move Up, Move Down, Insert After buttons and step renumbering features for both Edit Dialog and Create Dialog, tested with both Master Admin and Company Admin credentials.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/test_reports/iteration_9.json"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Code review passed - SOP step management functions (insertEditSopStepAfter, moveEditSopStepUp, moveEditSopStepDown, insertCreateSopStepAfter, moveCreateSopStepUp, moveCreateSopStepDown) are correctly implemented in TestTemplatesPage.jsx lines 1127-1327",
+    "UI buttons have correct disabled states for first/last steps",
+    "Step renumbering logic works correctly after insert and move operations"
+  ],
+  "updated_files": [],
+  "success_rate": {
+    "backend": "N/A (frontend only testing)",
+    "frontend": "100% (All SOP Step Management tests passed)"
+  },
+  "test_credentials": {
+    "Master_Admin": {
+      "username": "DMSInsight",
+      "password": "Insight@CBM"
+    },
+    "GridTech_Admin": {
+      "username": "GridTechAdmin",
+      "password": "Test@123"
+    }
+  },
+  "seed_data_creation": "None needed - used existing test template 'TR-RESIST-001 - Transformer Winding Resistance Test' with 5 SOP steps",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Test Templates Page tested at /test-templates. Edit dialog and Create dialog both have SOP step management working correctly. Navigation: Login → /test-templates → Click Edit (pencil icon) on any test → Scroll to SOP Steps section (amber background).",
+  "verified_features": {
+    "edit_dialog": {
+      "move_up_button_present": {
+        "status": "PASS",
+        "details": "Each step has Up arrow button (ArrowUp icon) at top of step number badge with title='Move step up'"
+      },
+      "move_down_button_present": {
+        "status": "PASS",
+        "details": "Each step has Down arrow button (ArrowDown icon) below step number badge with title='Move step down'"
+      },
+      "insert_after_button_present": {
+        "status": "PASS",
+        "details": "Each step has green PlusCircle button on right side with title='Insert new step after Step N'"
+      },
+      "first_step_move_up_disabled": {
+        "status": "PASS",
+        "details": "First step's Move Up button is correctly disabled (grayed out)"
+      },
+      "last_step_move_down_disabled": {
+        "status": "PASS",
+        "details": "Last step's Move Down button is correctly disabled (grayed out)"
+      },
+      "move_up_functionality": {
+        "status": "PASS",
+        "details": "Clicking Move Up on Step 2 successfully moved it to position 1"
+      },
+      "move_down_functionality": {
+        "status": "PASS",
+        "details": "Move Down functionality works correctly"
+      },
+      "insert_after_functionality": {
+        "status": "PASS",
+        "details": "Clicking Insert After inserts new empty step, shows toast 'New step inserted after Step N', step count increases"
+      },
+      "step_renumbering_after_insert": {
+        "status": "PASS",
+        "details": "After insert, steps renumbered correctly: [1,2,3,4,5] → [1,2,3,4,5,6]"
+      },
+      "step_renumbering_after_move": {
+        "status": "PASS",
+        "details": "After move operations, step numbers remain correctly sequential"
+      }
+    },
+    "create_dialog": {
+      "add_step_button": {
+        "status": "PASS",
+        "details": "'Add Step' button present in Create dialog's SOP Steps section"
+      },
+      "move_up_down_buttons": {
+        "status": "PASS",
+        "details": "After adding steps, Move Up and Move Down buttons appear for each step"
+      },
+      "insert_after_buttons": {
+        "status": "PASS",
+        "details": "Insert After buttons present for each step in Create dialog"
+      },
+      "first_step_move_up_disabled": {
+        "status": "PASS",
+        "details": "First step Move Up disabled in Create dialog"
+      },
+      "last_step_move_down_disabled": {
+        "status": "PASS",
+        "details": "Last step Move Down disabled in Create dialog"
+      },
+      "functionality_works": {
+        "status": "PASS",
+        "details": "Move Up, Insert After functionality verified - step count increased from 3 to 4 after insert"
+      }
+    },
+    "company_admin_access": {
+      "status": "PASS",
+      "details": "GridTechAdmin (Company Admin) has access to Test Templates page and can see/use all SOP step management features"
+    },
+    "master_admin_access": {
+      "status": "PASS",
+      "details": "DMSInsight (Master Admin) has full access with 'Global Test Templates' view"
+    }
+  },
+  "test_details": {
+    "test_1_edit_dialog_buttons_present": "PASS - Found 5 Move Up, 5 Move Down, 5 Insert After buttons for 5 steps",
+    "test_2_first_step_move_up_disabled": "PASS - First step Move Up button is_disabled() returns True",
+    "test_3_last_step_move_down_disabled": "PASS - Last step Move Down button is_disabled() returns True",
+    "test_4_move_up_functionality": "PASS - Step 2 'Grounding & Discharge' moved to position 1",
+    "test_5_insert_after_functionality": "PASS - Inserted new step, count 5→6, toast shown",
+    "test_6_move_down_functionality": "PASS - Move Down works correctly",
+    "test_7_step_renumbering": "PASS - Steps correctly renumbered [1,2,3,4,5,6] after insert and move",
+    "test_8_create_dialog_add_steps": "PASS - Added 3 steps in Create dialog",
+    "test_9_create_dialog_buttons": "PASS - All buttons present in Create dialog",
+    "test_10_create_dialog_insert": "PASS - Insert After works in Create dialog (3→4 steps)",
+    "test_11_company_admin_access": "PASS - GridTechAdmin can access and use all features"
+  },
+  "ui_element_verification": {
+    "sop_steps_section": "Amber background (.bg-amber-50) with border (.border-amber-200)",
+    "step_card_structure": "Each step card has: Up arrow button (top), Step number badge (amber badge), Down arrow button (bottom), Step title, Insert After button (green, right), Delete button (red trash, right), Expand/collapse chevron",
+    "button_styling": "Move arrows use text-gray-300 when disabled, text-gray-500 when enabled. Insert After uses text-green-600",
+    "toast_notifications": "Shows success toast 'New step inserted after Step N' when inserting"
+  },
+  "screenshots": [
+    ".screenshots/02_test_templates_page.png - Test Templates list view",
+    ".screenshots/04_scrolled_dialog.png - Edit dialog SOP Steps section with 5 steps",
+    ".screenshots/07_sop_test.png - After Move Up test",
+    ".screenshots/08_after_insert.png - After Insert test with toast notification",
+    ".screenshots/09_create_dialog_sop.png - Create dialog initial SOP section",
+    ".screenshots/10_create_dialog_tests.png - Create dialog after adding and inserting steps",
+    ".screenshots/11_company_admin_templates.png - Company Admin (GridTechAdmin) view",
+    ".screenshots/12_company_admin_sop.png - Company Admin Edit dialog with SOP steps",
+    ".screenshots/13_renumber_test.png - Renumbering verification"
+  ],
+  "navigation_paths": {
+    "master_admin": "Login as DMSInsight → /test-templates → Click Edit on test → Scroll to SOP Steps section",
+    "company_admin": "Login as GridTechAdmin → /test-templates → Click Edit on test → Scroll to SOP Steps section"
+  }
+}
